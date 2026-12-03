@@ -1,114 +1,75 @@
-# Compounding Climate Isolation Across Africa's Road Network
+# Compounding climate isolation across Africa's road network
 
-This repository supports the paper **"Compounding climate isolation across
-Africa's road network"**. The study examines how climate-driven degradation of
-unpaved roads propagates through African road networks, amplifies travel-time
-losses, and changes access to healthcare and cities.
+Research code for road-speed modelling, network routing, healthcare access,
+physical-road prioritization and sensitivity analysis. Large inputs and computed
+results are distributed separately under their providers' licences.
 
-## Study overview
+## Layout
 
-African road systems are highly exposed to climate stress because a large share
-of the network is unpaved. The paper defines **compounding climate isolation**
-as the process by which widespread weather-driven deterioration on unpaved roads
-is amplified by network structure and translated into unequal accessibility
-losses for people and places with limited routing alternatives.
+```text
+src/
+  preprocessing/   # road, city, climate and population preparation
+  result1/         # network efficiency and matched route comparisons
+  result2/         # healthcare access, inequality and local facility metrics
+  result3/         # bottleneck and paving analyses
+  sensitivity/     # robustness checks and historical sensitivity workflows
+  hpc/             # partitioned processing, validation, transfer and PBS jobs
+  figures/         # plotting from prepared analysis tables
+  recalc/          # physical-road identity, paths and validation helpers
+test/              # unit tests and small-fixture integration checks
+config/            # public configuration examples
+docs/              # reproduction instructions and methods/code comparison
+```
 
-The analysis combines:
+## Setup and checks
 
-- A continent-scale road network for 49 African countries, including paved and
-  unpaved road-surface classification.
-- Climate stress indicators from precipitation and soil moisture data.
-- Population, health-facility, administrative-boundary, terrain and populated
-  place datasets.
-- Weighted road-network models that compare normal and extreme-weather travel
-  conditions.
+Use CPython 3.12 or 3.13. The reviewed environment uses CPython 3.13; the exact
+Python dependency closure is in `requirements-lock.txt`.
 
-## Analytical workflow
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-lock.txt -r requirements-dev.txt
+python -m pip install --no-deps -e .
+python -m black --check src test
+python -m ruff check src test
+python -m pytest -q
+```
 
-The paper uses a coupled workflow:
+Replace the root placeholders in `config/paths.env.example` in a local copy,
+then source that copy. Run modules from the installed environment, for example
+`python -m hpc.run_speed_country --help`. Analysis scripts reject unresolved
+output-root placeholders. Inputs must be supplied before a scientific run.
 
-1. Estimate climate-conditioned speed and passability for unpaved road segments.
-2. Build normal and extreme-weather weighted road-network graphs.
-3. Measure travel-time change and network-efficiency loss across international,
-   national and city-scale networks.
-4. Evaluate healthcare accessibility using nearest-facility travel time,
-   coverage thresholds and within-country inequality metrics.
-5. Identify adaptation bottlenecks by combining climate vulnerability with
-   network importance, then test targeted paving scenarios.
+## Reproduction status
 
-## Key findings
+[Reproduction instructions](docs/REPRODUCIBILITY.md) describe the data registries,
+execution order, system tools, transfer checks and missing source receipts.
+[Methods/code comparison](docs/METHODS_CODE_AUDIT.md) covers the Methods in
+`Manuscripts_clean.docm` and Supplementary Methods S1–S11 in
+`supplementary_materials_road.docx`. It records substantive differences and
+unverified provenance. This repository does not certify that every published
+artifact can be regenerated from public downloads alone.
 
-- Extreme weather reduces mean road speed by about 10%, but increases travel
-  times by 36.3% across connected international city pairs and 41.0% across
-  within-country city pairs.
-- Network structure amplifies direct road-level degradation by roughly
-  3.7-4.5 times.
-- Healthcare access losses are unequal: the population share within 1 hour of a
-  healthcare facility falls from 88.0% to 81.7% under extreme conditions.
-- In 47 of 49 countries, the worst-affected populations experience larger
-  travel-time increases than the median group.
-- Paving only 0.1% of unpaved roads selected by network importance restores
-  71.7% of lost network efficiency, far outperforming random paving.
+The `hpc` modules retain physical road identifiers and scenario-specific parallel
+road projections. Several `sensitivity` and plotting scripts consume older
+checkpoints or exported figure tables; their samples and definitions must be
+matched explicitly. Dated records in `docs/audit/` document earlier runs and are
+not the current execution specification.
 
 ## Data sources
 
-The study uses publicly available data sources, including:
+- [Road-surface network, Liu et al.](https://doi.org/10.6084/m9.figshare.29424107)
+- [CORDEX CMIP5 Africa simulations](https://cordex.org/data-access/cordex-cmip5-data/cordex-cmip5-simulations/)
+- [SRTM elevation via Google Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003)
+- [WorldPop population products](https://hub.worldpop.org/geodata/listing?id=78)
+- [OpenStreetMap Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API)
+- [GADM boundaries](https://gadm.org/download_world.html)
+- [Natural Earth populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/)
 
-- Road surface data from Liu et al., available through Figshare:
-  <https://doi.org/10.6084/m9.figshare.29424107>
-- SRTM terrain data processed through Google Earth Engine.
-- CORDEX Africa climate data for precipitation and soil moisture.
-- GADM administrative boundaries.
-- Natural Earth populated places.
-- WorldPop 2020 constrained, UN-adjusted population data.
-- OpenStreetMap health-facility locations accessed through the Overpass API.
-
-Large raw datasets are not stored in this repository. Download them from the
-original providers and follow their licence terms.
-
-## Repository contents
-
-This checkout contains the analysis code used to reproduce the main paper
-results:
-
-- `README.md` - project description and reproduction notes.
-- `requirements.txt` - Python dependencies required by the analysis scripts and
-  CI checks.
-- `data_procession/` - road-layer preparation, climate-conditioned road-speed
-  modelling, health-accessibility processing and bottleneck scoring.
-- `result1/` - network-scale climate-isolation and amplification analysis.
-- `result2/` - healthcare accessibility, inequality, facility-level loss and
-  network-buffering analysis.
-- `result3/` - bottleneck stability, targeted paving and de-isolation analysis.
-- `sensitivity/` - robustness checks and event-based plausibility analyses.
-- `tests/` - lightweight CI tests and audit utilities.
-- `.github/workflows/ci.yml` - GitHub Actions workflow for Black and pytest.
-
-Large raw datasets and generated intermediate outputs are not tracked in Git.
-Most scripts expect a local base directory containing the raw and processed data
-folders described in the paper. Where a script exposes command-line arguments,
-prefer those over editing paths in source files; otherwise update the `BASE_DIR`
-constant at the top of the script before running it.
-
-## Setup
-
-Create a Python environment and install the current dependencies:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-Run the available checks:
-
-```bash
-black --check .
-pytest
-```
+Provider landing pages identify the sources; they do not replace the frozen-file
+hashes and retrieval records required for exact reproduction.
 
 ## Licence
 
-Code in this repository is released under the MIT License. Data remain governed
-by the licences of their original providers.
+Code is released under the MIT License. Source data retain their original terms.

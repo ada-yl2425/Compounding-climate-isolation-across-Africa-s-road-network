@@ -1,0 +1,31 @@
+#!/bin/bash -l
+#PBS -N road_terrain_pilot
+#PBS -l select=1:ncpus=2:mem=16gb
+#PBS -l walltime=01:30:00
+#PBS -j oe
+
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+: "${AUDIT_ROOT:?}"
+: "${ROAD_SHP:?}"
+: "${COUNTRY:?}"
+: "${SLOPE_RASTER:?}"
+: "${RASTER_MANIFEST:?}"
+: "${PYTHON_BIN:?}"
+
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+cd "$AFRICA_CODE_ROOT"
+"$PYTHON_BIN" -m pytest -q test/test_terrain_attributes.py
+"$PYTHON_BIN" -m hpc.terrain_attributes \
+  --shp "$ROAD_SHP" \
+  --country "$COUNTRY" \
+  --slope-raster "$SLOPE_RASTER" \
+  --raster-manifest "$RASTER_MANIFEST" \
+  --output "$AUDIT_ROOT/results/${COUNTRY}_terrain_attributes.parquet" \
+  --qc-output "$AUDIT_ROOT/results/${COUNTRY}_terrain_qc.json"
+sha256sum "$AUDIT_ROOT/results/${COUNTRY}_terrain_attributes.parquet" \
+  "$AUDIT_ROOT/results/${COUNTRY}_terrain_qc.json"

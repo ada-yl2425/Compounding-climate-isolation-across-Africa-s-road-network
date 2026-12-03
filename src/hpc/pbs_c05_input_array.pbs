@@ -1,0 +1,26 @@
+#!/bin/bash -l
+#PBS -l select=1:ncpus=2:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -N c05_input49
+
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+: "${AFRICA_HPC_ROOT:?Set AFRICA_HPC_ROOT to the cluster project directory}"
+: "${C05_ROOT:?C05_ROOT is required}"
+INDEX="${PBS_ARRAY_INDEX:-${C05_INDEX:?PBS_ARRAY_INDEX or C05_INDEX is required}}"
+
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+PYTHON="${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+"$PYTHON" -m hpc.run_c05_input_country \
+  --registry "$C05_ROOT/inputs/c05_input_registry.csv" \
+  --index "$INDEX" \
+  --population-root "$C05_ROOT/inputs/population" \
+  --boundary-root "$C05_ROOT/inputs/boundaries" \
+  --facilities-csv "${AFRICA_HPC_ROOT}/c05-dji-input-pilot-20261028/inputs/health_facilities_from_legacy_gpkg.csv" \
+  --facilities-sha256 d2af7770f1b4817ea3da015d62b1e8e445b95954d4e5d99b077c923b1bb98638 \
+  --output-root "$C05_ROOT/results"
+echo "C05_INPUT_COUNTRY_PASS index=$INDEX job=${PBS_JOBID:-unknown}"

@@ -1,0 +1,15 @@
+#!/bin/bash -l
+#PBS -l select=1:ncpus=4:mem=32gb
+#PBS -l walltime=12:00:00
+#PBS -N road_restoration
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+: "${RUN_ROOT:?}" "${PYTHON_BIN:?}" "${SCORES:?}" "${CITIES:?}" "${BASELINE:?}" "${TASK_TABLE:?}"
+cd "$AFRICA_CODE_ROOT"
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a python-igraph/0.11.4-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$PYTHON_BIN" -m hpc.physical_interventions evaluate-batch --roads "$SCORES" --cities "$CITIES" --baseline "$BASELINE" --task-table "$TASK_TABLE" --task-index "$PBS_ARRAY_INDEX" --output "$RUN_ROOT/results/interventions/task_${PBS_ARRAY_INDEX}"

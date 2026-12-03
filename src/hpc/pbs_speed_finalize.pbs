@@ -1,0 +1,14 @@
+#!/bin/bash -l
+#PBS -N speed49_finalize
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+cd "$AFRICA_CODE_ROOT"
+"$PYTHON_BIN" -m hpc.finalize_speed_batch --run-root "$RUN_ROOT"

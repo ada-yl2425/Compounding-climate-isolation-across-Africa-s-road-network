@@ -1,0 +1,14 @@
+{
+  "source_type": "USER_ATTESTED_ARCHIVE",
+  "raster_name": "africa_slope_1km.tif",
+  "raster_sha256": "6a6f27975fd6c26241110ea0387c6933387a790a30919def048ecc6514a20960",
+  "slope_unit": "degree",
+  "attestation": "The original archive was user-attested on 2026-10-28; the user supplied five GEE exports and authorized repair of the original TIFFs on 2026-10-30.",
+  "unit_evidence": "Google Earth Engine ee.Terrain.slope returns degrees; existing archive values were interpreted as degrees in the model. Repaired pixels come from ee.Terrain.slope on grid-aligned 1 km SRTM elevation.",
+  "source_asset": "USGS/SRTMGL1_003",
+  "source_band": "elevation",
+  "slope_algorithm": "ee.Terrain.slope on reprojected 1 km elevation for repaired pixels",
+  "original_raster_sha256": "bd2d839c2398dd4dd87980014a7d24028753c8588c0277ad0b7f1b6ae6f88242",
+  "repair_manifest_sha256": "6b7808131c349263af93c88887db3f00150fb4d0237f434e7fbd2906e96506ce",
+  "hybrid_archive_and_gee_repair": true
+}

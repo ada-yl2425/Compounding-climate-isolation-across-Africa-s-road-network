@@ -1,0 +1,17 @@
+{
+  "review_date": "2026-12-03",
+  "python_syntax_files": 168,
+  "shell_syntax_files": 37,
+  "structured_files": 12,
+  "broken_document_links": [],
+  "personal_path_or_credential_matches": [],
+  "assistant_or_unfinished_scaffolding_matches": [],
+  "pytest": "168 passed; 8 visible warnings",
+  "black": "pass: src and test",
+  "ruff": "pass: configured E9,F63,F7,F82",
+  "editable_install": "pass",
+  "dependency_resolution": "pass: CPython 3.13 macOS arm64",
+  "full_scientific_run": false,
+  "methods_consistency": "open issues recorded in METHODS_CODE_AUDIT.md",
+  "cloud_or_remote_jobs_executed": false
+}

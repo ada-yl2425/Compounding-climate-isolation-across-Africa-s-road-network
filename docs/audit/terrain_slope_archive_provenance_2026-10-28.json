@@ -1,0 +1,17 @@
+{
+  "source_type": "USER_ATTESTED_ARCHIVE",
+  "raster_name": "africa_slope_1km.tif",
+  "raster_sha256": "bd2d839c2398dd4dd87980014a7d24028753c8588c0277ad0b7f1b6ae6f88242",
+  "attestation": "On 2026-10-28 the user confirmed that the existing iCloud africa_slope_1km.tif is the authentic slope source and instructed not to re-download or re-export SRTM/GEE.",
+  "slope_unit": "degree",
+  "unit_evidence": "In the earlier repository compute_road_loss.py the raster is loaded into slope_deg; its value is converted with tan(radians(slope_deg))*100 for the HDM model. The manuscript states SRTM/GEE slope. ee.Terrain.slope official documentation says degrees. This is a unit inference, not direct GeoTIFF metadata or recovered export code.",
+  "unit_confidence": "INFERRED_NOT_DIRECTLY_DOCUMENTED",
+  "source_asset": "USGS/SRTMGL1_003 stated in manuscript; exact raster export lineage not recovered",
+  "slope_algorithm": "unknown for archived raster",
+  "export_scale_m": "about 1000; actual raster pixel width 0.008983 degrees",
+  "limitations": [
+    "GeoTIFF contains no degree unit tag or recoverable export command.",
+    "NoData metadata is absent; coast/ocean zeros require explicit masking and QC.",
+    "User attestation establishes which file to use, but does not prove its numeric units or derivation algorithm."
+  ]
+}

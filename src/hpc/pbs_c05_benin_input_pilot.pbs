@@ -1,0 +1,30 @@
+#!/bin/bash -l
+#PBS -l select=1:ncpus=2:mem=12gb
+#PBS -l walltime=01:00:00
+#PBS -N c05_ben_input
+
+# Independent second-country input-only pilot; not a road-network metric.
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+: "${AFRICA_HPC_ROOT:?Set AFRICA_HPC_ROOT to the cluster project directory}"
+: "${C05_ROOT:?C05_ROOT is required}"
+
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+PYTHON="${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+cd "$C05_ROOT/code"
+"$PYTHON" -m hpc.pilot_health_population_denominator \
+  --country Benin --iso3 BEN \
+  --population-tif "$C05_ROOT/inputs/ben_ppp_2020_UNadj_constrained.tif" \
+  --boundary-gpkg "$C05_ROOT/inputs/gadm41_BEN_2.gpkg" \
+  --facilities-csv "${AFRICA_HPC_ROOT}/c05-dji-input-pilot-20261028/inputs/health_facilities_from_legacy_gpkg.csv" \
+  --out-dir "$C05_ROOT/results"
+"$PYTHON" -m hpc.verify_c05_facility_distance_pilot \
+  --pixels "$C05_ROOT/results/BEN_population_facility_distance_pilot.parquet" \
+  --facilities "${AFRICA_HPC_ROOT}/c05-dji-input-pilot-20261028/inputs/health_facilities_from_legacy_gpkg.csv" \
+  --country Benin \
+  --output "$C05_ROOT/results/BEN_facility_distance_exhaustive_qc.json"
+echo "C05_BEN_INPUT_PILOT_PASS job=${PBS_JOBID:-unknown}"

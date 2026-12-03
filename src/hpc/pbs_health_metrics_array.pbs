@@ -1,0 +1,23 @@
+#!/bin/bash -l
+#PBS -l select=1:ncpus=2:mem=32gb
+#PBS -l walltime=08:00:00
+#PBS -N health_metrics49
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+: "${AFRICA_HPC_ROOT:?Set AFRICA_HPC_ROOT to the cluster project directory}"
+: "${HEALTH_ROOT:?HEALTH_ROOT required}"
+: "${NETWORK_ROOT:?NETWORK_ROOT required}"
+C05_ROOT="${AFRICA_HPC_ROOT}/c05-input49-20261028"
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+PYTHON="${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+"$PYTHON" -m hpc.run_health_country \
+  --registry "$C05_ROOT/inputs/c05_input_registry.csv" \
+  --index "$PBS_ARRAY_INDEX" \
+  --network-root "$NETWORK_ROOT" \
+  --population-root "$C05_ROOT/results" \
+  --facilities "${AFRICA_HPC_ROOT}/c05-dji-input-pilot-20261028/inputs/health_facilities_from_legacy_gpkg.csv" \
+  --output-root "$HEALTH_ROOT/results"

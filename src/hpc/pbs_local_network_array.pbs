@@ -1,0 +1,23 @@
+#!/bin/bash -l
+#PBS -l select=1:ncpus=2:mem=32gb
+#PBS -l walltime=24:00:00
+#PBS -N local_network49
+set -euo pipefail
+: "${AFRICA_CODE_ROOT:?Set AFRICA_CODE_ROOT to the full code checkout}"
+: "${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+export PYTHONPATH="$AFRICA_CODE_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+: "${AFRICA_HPC_ROOT:?Set AFRICA_HPC_ROOT to the cluster project directory}"
+: "${LOCAL_ROOT:?}" "${SPEED_ROOT:?}" "${CODE_COMMIT:?}"
+if [[ "${AFRICA_LEGACY_MODULES:-0}" == 1 ]]; then
+  module load geopandas/0.14.2-foss-2023a python-igraph/0.11.4-foss-2023a Arrow/16.1.0-gfbf-2023b
+fi
+cd "$AFRICA_CODE_ROOT"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+PYTHON="${PYTHON_BIN:?Set PYTHON_BIN to the analysis interpreter}"
+C05="${AFRICA_HPC_ROOT}/c05-input49-20261028"
+"$PYTHON" -m hpc.local_network_batch \
+ --registry "$SPEED_ROOT/road_speed_alignment_registry_2026-10-27.csv" \
+ --boundary-registry "$C05/inputs/c05_input_registry.csv" --boundary-root "$C05/inputs/boundaries" \
+ --source-qc-root "${AFRICA_HPC_ROOT}/road-speed-align49-7d691fa-20261027-223045/results/admin_units" \
+ --speed-root "$SPEED_ROOT/results/countries" --index "${PBS_ARRAY_INDEX:-${LOCAL_INDEX:?}}" \
+ --output-root "$LOCAL_ROOT/results" --code-commit "$CODE_COMMIT"
